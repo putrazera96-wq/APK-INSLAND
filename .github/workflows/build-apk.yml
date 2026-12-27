@@ -13,8 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip project
-        run: unzip -o "*.zip"
+      - name: Clean & Unzip project
+        run: |
+          rm -rf PilotClone
+          ZIP_FILE=$(ls -t *.zip | head -n 1)
+          echo "Menggunakan ZIP: $ZIP_FILE"
+          unzip -o "$ZIP_FILE"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -29,7 +33,7 @@ jobs:
 
       - name: Build Debug APK
         working-directory: PilotClone
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
